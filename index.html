@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flashcards – Porta‑Voz CCj NÊMESIS</title>
+  <style>
+    :root { --bg:#0f172a; --panel:#111827; --text:#e5e7eb; --muted:#94a3b8; --accent:#22c55e; --warn:#f59e0b; --danger:#ef4444; }
+    html,body{height:100%}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell; background:linear-gradient(180deg,#0b1220,#0f172a 60%); color:var(--text);}
+    .wrap{max-width:980px; margin:0 auto; padding:24px;}
+    header{display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:center; margin-bottom:16px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .brand img{width:52px; height:52px; object-fit:contain; border-radius:12px; border:1px solid #334155; background:#0b1220}
+    h1{font-size:clamp(18px,2.6vw,28px); margin:0}
+    .deck-meta{font-size:12px; color:var(--muted)}
+    .controls{display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end}
+    button, select, input{background:#1f2937; color:var(--text); border:1px solid #334155; padding:10px 12px; border-radius:10px; cursor:pointer}
+    button:hover{filter:brightness(1.1)}
+    button.primary{background:#14532d; border-color:#14532d}
+    button.warn{background:#7c2d12; border-color:#7c2d12}
+    .row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+    .board{display:grid; grid-template-columns:1fr; gap:12px}
+    .card{background:linear-gradient(180deg,#0b1220,#0f172a); border:1px solid #334155; border-radius:16px; padding:28px; min-height:240px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.35)}
+    .card h2{margin:0 0 10px; font-size:clamp(18px,2.4vw,24px)}
+    .card p{margin:0; font-size:clamp(16px,2vw,20px); color:#cbd5e1}
+    .tag{font-size:11px; letter-spacing:.3px; color:#a3e635; border:1px dashed #334155; padding:3px 8px; border-radius:999px}
+    .nav{display:flex; gap:8px; justify-content:center; margin-top:12px}
+    .footer{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-top:12px; font-size:12px; color:var(--muted)}
+    .progress{height:8px; background:#0b1220; border-radius:999px; overflow:hidden; border:1px solid #334155}
+    .bar{height:100%; width:0%; background:linear-gradient(90deg,#22c55e,#84cc16)}
+    .muted{color:var(--muted)}
+    .hidden{display:none}
+    details{background:#0b1220; border:1px solid #334155; padding:10px 12px; border-radius:10px}
+    summary{cursor:pointer}
+    .pill{padding:4px 8px; border:1px solid #334155; border-radius:999px; font-size:12px}
+    .inputs{display:flex; gap:8px; flex-wrap:wrap}
+    .inputs input{padding:8px 10px; border-radius:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img id="logo" alt="Insígnia" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='100%25' height='100%25' rx='16' ry='16' fill='%230b1220' stroke='%23334155'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='14' font-family='sans-serif'%3ECCj%3C/text%3E%3C/svg%3E" />
+        <div>
+          <h1 id="unitTitle">Flashcards – Porta‑Voz CCj NÊMESIS</h1>
+          <div class="deck-meta">MODO: perguntas para memorizar & técnicas de resposta (bridging, mensagens‑chave, Defesa Civil)</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="btnPrev">◀ Anterior</button>
+        <button id="btnFlip">↻ Virar</button>
+        <button id="btnNext">Próxima ▶</button>
+        <button id="btnKnow" class="primary">✔️ Acertei</button>
+        <button id="btnAgain" class="warn">🔁 Repetir</button>
+        <button id="btnShuffle">🔀 Embaralhar</button>
+        <select id="filter">
+          <option value="all">Todos os tópicos</option>
+          <option value="legalidade">Legalidade</option>
+          <option value="humanitario">Ajuda Humanitária</option>
+          <option value="defesa-civil">Defesa Civil</option>
+          <option value="narrativa">Controle de Narrativa</option>
+          <option value="midia">Mídia/Entrevista</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="row inputs" style="margin-bottom:12px">
+      <input id="inpTitle" placeholder="Nome da unidade (ex.: CCj NÊMESIS)" />
+      <input id="inpLogo" placeholder="URL do logotipo (opcional)" />
+      <button id="btnApply" class="primary">Aplicar identidade</button>
+      <button id="btnClear" class="warn">Limpar</button>
+    </div>
+
+    <div class="board">
+      <div class="card" id="card">
+        <span class="tag" id="tag">Tópico</span>
+        <h2 id="front">Carregando…</h2>
+        <p id="back" class="hidden">Conteúdo</p>
+      </div>
+      <div class="nav">
+        <span class="pill" id="pillIndex">1 / 1</span>
+        <span class="pill" id="pillKnown">0 ✔️</span>
+        <span class="pill" id="pillAgain">0 🔁</span>
+        <div class="progress" style="flex:1; min-width:220px"><div class="bar" id="bar"></div></div>
+      </div>
+      <details>
+        <summary>Adicionar cartão personalizado</summary>
+        <div style="display:grid; gap:8px; margin-top:8px">
+          <label>Pergunta (frente)
+            <textarea id="newQ" rows="2" style="width:100%"></textarea>
+          </label>
+          <label>Resposta/lembrar (verso)
+            <textarea id="newA" rows="2" style="width:100%"></textarea>
+          </label>
+          <label>Tópico
+            <select id="newT">
+              <option value="legalidade">Legalidade</option>
+              <option value="humanitario">Ajuda Humanitária</option>
+              <option value="defesa-civil">Defesa Civil</option>
+              <option value="narrativa">Controle de Narrativa</option>
+              <option value="midia">Mídia/Entrevista</option>
+            </select>
+          </label>
+          <button id="btnAdd">➕ Adicionar</button>
+          <button id="btnExport">⬇️ Exportar baralho (.json)</button>
+          <input id="importFile" type="file" accept="application/json" />
+        </div>
+      </details>
+      <p class="muted">Dica: respostas curtas (≤ 20s). Use bridging: “o que é importante destacar é…”. Reforce sempre a coordenação com a Defesa Civil.</p>
+    </div>
+    <div class="footer">
+      <span>© CCj NÊMESIS – uso no exercício AZUVER</span>
+      <span class="muted">PWA‑ready: pode funcionar offline após o primeiro carregamento.</span>
+    </div>
+  </div>
+
+  <script>
+    // Identidade visual personalizável
+    const titleEl = document.getElementById('unitTitle');
+    const logoEl = document.getElementById('logo');
+    const inpTitle = document.getElementById('inpTitle');
+    const inpLogo  = document.getElementById('inpLogo');
+    const savedBrand = JSON.parse(localStorage.getItem('nemesis_brand')||'null');
+    if(savedBrand){ titleEl.textContent = `Flashcards – Porta‑Voz ${savedBrand.title}`; inpTitle.value=savedBrand.title; if(savedBrand.logo){ logoEl.src=savedBrand.logo; inpLogo.value=savedBrand.logo; } }
+    document.getElementById('btnApply').onclick = ()=>{
+      const t = inpTitle.value.trim()||'CCj NÊMESIS';
+      const l = inpLogo.value.trim();
+      titleEl.textContent = `Flashcards – Porta‑Voz ${t}`;
+      if(l) logoEl.src = l;
+      localStorage.setItem('nemesis_brand', JSON.stringify({title:t, logo:l||null}));
+    };
+    document.getElementById('btnClear').onclick = ()=>{ localStorage.removeItem('nemesis_brand'); location.reload(); };
+
+    // Baralho inicial – expandido com base em Q&A, mementos e matriz
+    const seedDeck = [
+      {q:"ZNN afirmou exclusão de parte da população de Topázio. Como responder?", a:"Atendimento sem distinção. Ação coordenada com Defesa Civil e autoridades locais para garantir apoio célere e justo.", t:"humanitario"},
+      {q:"Acusações de abuso em operações: qual a linha?", a:"Operações conforme Direito Internacional e legislação. Protocolos de conduta; apuração transparente de qualquer alegação.", t:"legalidade"},
+      {q:"Grupo Ramirez diz que a ajuda é propaganda.", a:"Ajuda guiada por princípios humanitários. Prioridade é a população; coordenação com Defesa Civil e agências parceiras.", t:"narrativa"},
+      {q:"Como sustentar operações em crise prolongada?", a:"Estrutura preparada e logística integrada (civis/militares). Apoio mantido até estabilização completa.", t:"humanitario"},
+      {q:"Mensagem central à população de Topázio.", a:"Não estão sozinhos: trabalho contínuo com Defesa Civil para segurança, apoio e retorno à normalidade.", t:"defesa-civil"},
+      {q:"Frase‑guarda 1.", a:"Operações legítimas e transparentes, em conformidade com o Direito Internacional.", t:"legalidade"},
+      {q:"Frase‑guarda 2.", a:"Prioridade absoluta: proteção da população e ajuda humanitária.", t:"humanitario"},
+      {q:"Frase‑guarda 3.", a:"Coordenação permanente com a Defesa Civil e autoridades locais.", t:"defesa-civil"},
+      {q:"Como usar bridging em pergunta polêmica?", a:"Responder curto e emendar: ‘o importante destacar é…’ + mensagem‑chave.", t:"midia"},
+      {q:"O que evitar ao responder?", a:"Não especular, não divulgar detalhes operacionais, não repetir a acusação.", t:"midia"},
+      {q:"Transformar negativa em positiva.", a:"De ‘exclusão’ para ‘compromisso em incluir todos, sem distinção, com Defesa Civil’.", t:"narrativa"},
+      {q:"Públicos prioritários neste caso?", a:"População de Topázio; mídia regional; formadores de opinião locais.", t:"midia"},
+      {q:"Canais prioritários.", a:"Arte Azul, Universo, A Opção, Rádio Brava Gente; redes oficiais.", t:"midia"},
+      {q:"Quando usar holding statement?", a:"Se dado em verificação: ‘estamos apurando e divulgaremos nos canais oficiais’.", t:"midia"},
+      {q:"Encerramento recomendado.", a:"Mensagem central: trabalho integrado, transparente e focado na segurança, com Defesa Civil.", t:"defesa-civil"},
+      // Extras – Doutrina & procedimentos
+      {q:"Quem valida antes da divulgação?", a:"Clearance: D2 (segurança da info), D3 (manobra), D8 (efeitos informacionais), D9 (civis) e Cmt para aprovação final.", t:"midia"},
+      {q:"Como lidar com pergunta hipotética?", a:"Não especular; reafirmar fatos conhecidos e compromisso de atualização pelos canais oficiais.", t:"midia"},
+      {q:"Exemplo de dado verificável para citar.", a:"Nº de atendimentos/entregas, locais e horários validados com Defesa Civil; sem expor detalhes sensíveis.", t:"humanitario"},
+      {q:"Postura corporal ideal?", a:"Coluna ereta, voz calma, olhar direto, sem gestos bruscos; uniforme impecável.", t:"midia"},
+      {q:"Tempo de resposta recomendado?", a:"Até ~20 segundos por resposta; objetivo e claro.", t:"midia"}
+    ];
+
+    let deck = JSON.parse(localStorage.getItem('nemesis_deck')||'null') || seedDeck.slice();
+    let order = deck.map((_,i)=>i);
+    let idx = 0; let showBack=false; let known=0; let again=0;
+
+    const elFront = document.getElementById('front');
+    const elBack  = document.getElementById('back');
+    const elTag   = document.getElementById('tag');
+    const elIndex = document.getElementById('pillIndex');
+    const elKnown = document.getElementById('pillKnown');
+    const elAgain = document.getElementById('pillAgain');
+    const elBar   = document.getElementById('bar');
+
+    function render(){
+      const safeIdx = Math.max(0, Math.min(idx, order.length-1));
+      idx = safeIdx;
+      if(order.length===0){ elFront.textContent='Baralho vazio'; elBack.textContent=''; return; }
+      const card = deck[ order[idx] ];
+      elTag.textContent = topicLabel(card.t);
+      elFront.textContent = card.q;
+      elBack.textContent = card.a;
+      elBack.classList.toggle('hidden', !showBack);
+      elIndex.textContent = `${idx+1} / ${order.length}`;
+      elKnown.textContent = `${known} ✔️`;
+      elAgain.textContent = `${again} 🔁`;
+      elBar.style.width = `${Math.round(((known+again)/Math.max(order.length,1))*100)}%`;
+    }
+
+    function topicLabel(t){
+      return ({'legalidade':'Legalidade','humanitario':'Ajuda Humanitária','defesa-civil':'Defesa Civil','narrativa':'Controle de Narrativa','midia':'Mídia/Entrevista'})[t]||'Geral';
+    }
+
+    function next(){ idx = (idx+1)%order.length; showBack=false; render(); }
+    function prev(){ idx = (idx-1+order.length)%order.length; showBack=false; render(); }
+    function flip(){ showBack=!showBack; render(); }
+    function shuffle(){ order = order.sort(()=>Math.random()-0.5); idx=0; showBack=false; render(); }
+
+    function mark(know){
+      if(know){ known++; } else { again++; order.push(order.splice(idx,1)[0]); }
+      next();
+      persist();
+    }
+
+    function applyFilter(val){
+      const base = deck.map((_,i)=>i);
+      order = (val==='all') ? base : base.filter(i=>deck[i].t===val);
+      if(order.length===0){ order=[0]; }
+      idx=0; showBack=false; render();
+    }
+
+    function addCard(){
+      const q = document.getElementById('newQ').value.trim();
+      const a = document.getElementById('newA').value.trim();
+      const t = document.getElementById('newT').value;
+      if(!q||!a) return alert('Preencha pergunta e resposta.');
+      deck.push({q,a,t});
+      persist();
+      applyFilter(document.getElementById('filter').value);
+      document.getElementById('newQ').value='';
+      document.getElementById('newA').value='';
+    }
+
+    function persist(){ localStorage.setItem('nemesis_deck', JSON.stringify(deck)); }
+
+    // Export/Import
+    document.getElementById('btnExport').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(deck,null,2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download='nemesis_flashcards.json'; a.click();
+    };
+    document.getElementById('importFile').addEventListener('change', (e)=>{
+      const f = e.target.files[0]; if(!f) return;
+      const r = new FileReader(); r.onload = ()=>{ try{ deck=JSON.parse(r.result); persist(); applyFilter('all'); }catch(err){ alert('JSON inválido'); } };
+      r.readAsText(f);
+    });
+
+    // Bindings
+    document.getElementById('btnNext').onclick = next;
+    document.getElementById('btnPrev').onclick = prev;
+    document.getElementById('btnFlip').onclick = flip;
+    document.getElementById('btnShuffle').onclick = shuffle;
+    document.getElementById('btnKnow').onclick = ()=>mark(true);
+    document.getElementById('btnAgain').onclick = ()=>mark(false);
+    document.getElementById('filter').onchange = (e)=>applyFilter(e.target.value);
+    document.getElementById('btnAdd').onclick = addCard;
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e)=>{
+      if(e.key==='ArrowRight') next();
+      if(e.key==='ArrowLeft') prev();
+      if(e.key===' ') { e.preventDefault(); flip(); }
+      if(e.key==='1') mark(true);
+      if(e.key==='2') mark(false);
+    });
+
+    // Init
+    applyFilter('all');
+  </script>
+</body>
+</html>
